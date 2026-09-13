@@ -114,3 +114,7 @@ Contributions are welcome! Please open an issue or submit a pull request.
 
 ## 📄 License
 This project is licensed under the MIT License.
+
+
+## Installation
+Install Icarus Verilog or ModelSim, clone repo, run `iverilog -o sim src/*.v sim/testbench.v && vvp sim`
