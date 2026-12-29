@@ -1,16 +1,25 @@
 name: CI
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
 jobs:
-  build:
+  simulate:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
-    - name: Install Icarus Verilog
-      run: sudo apt-get update && sudo apt-get install -y iverilog
-    - name: Compile check
-      run: |
-        for file in *.v; do
-          [ -e "${file}" ] || continue
-          iverilog -o dummy.out "${file}" || exit 1
-        done
-        echo "Verilog files compiled successfully."
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      # The old step compiled *.v at the repo root, where there are none, so it
+      # passed without compiling anything. This builds and runs the testbench.
+      - name: Compile and run the testbench
+        working-directory: src
+        run: |
+          iverilog -Wall -o processor_tb Testbench.v
+          vvp processor_tb
+          test -s RISC_16_bit.vcd

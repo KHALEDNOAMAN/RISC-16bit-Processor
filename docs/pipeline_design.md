@@ -1,5 +1,7 @@
 # Pipelined RISC Processor Design
 
+> Design notes for a planned extension. This is not implemented in `src/` yet: the current processor is single-cycle.
+
 ## 5-Stage Pipeline
 1. **IF** - Instruction Fetch
 2. **ID** - Instruction Decode

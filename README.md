@@ -1,120 +1,54 @@
 # 16-Bit RISC Processor
 
-![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
+![CI](https://github.com/KHALEDNOAMAN/RISC-16bit-Processor/actions/workflows/ci.yml/badge.svg)
 ![Verilog](https://img.shields.io/badge/Language-Verilog-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
 
-## 🖥️ Overview
-An educational 16-Bit RISC Processor designed in Verilog with ALU, Control Unit, Register File, Data Memory, and Instruction Memory. Simulated using Icarus Verilog and ModelSim.
+A single-cycle 16-bit RISC processor in Verilog, simulated with Icarus Verilog and ModelSim.
 
-## ✨ Features
-- **5-Stage Pipeline:** Instruction Fetch (IF), Instruction Decode (ID), Execute (EX), Memory Access (MEM), Write Back (WB).
-- **16 Registers:** Fast on-chip register file.
-- **ALU Operations:** ADD, SUB, AND, OR, SHL, SHR.
-- **Hazard Detection & Data Forwarding:** Ensures smooth pipeline operation without unnecessary stalls.
-- **Branch Prediction:** Basic branching logic.
-- **Memory-Mapped I/O:** Simple interfacing.
+## Source
 
-## 🏗️ Architecture
+The Verilog in `src/` is the 16-bit single-cycle RISC processor published on
+[fpga4student.com](https://www.fpga4student.com/), and each file keeps its original header. I use it to
+study how a datapath, a control unit and memories fit together, and as the base for the
+extensions planned below.
 
-```text
-       +----+    +----+    +----+    +-----+    +----+
------> | IF | -> | ID | -> | EX | -> | MEM | -> | WB | ----->
-       +----+    +----+    +----+    +-----+    +----+
-          |         |         |         |          |
-      Inst Mem   Reg File    ALU     Data Mem   Reg File
-```
+## What the design has
 
-## 📖 Instruction Set
+- **Single-cycle datapath:** one instruction finishes per clock, with no pipeline registers.
+- **8 general-purpose registers**, 16 bits each.
+- **ALU:** add, sub, not, shift left, shift right, and, or, set-less-than, xor.
+- **Instructions:** LW, SW, register-to-register ALU operations, BEQ, BNE and J, with a 4-bit opcode.
+- **Separate instruction and data memories**, loaded from `src/test/test.prog` and `src/test/test.data`.
+- **Testbench** in `src/Testbench.v` that writes a waveform to `RISC_16_bit.vcd`.
 
-| Type   | Opcode | Description |
-|--------|--------|-------------|
-| R-Type | 0000   | ALU Ops     |
-| I-Type | 0001   | Load/Store  |
-| J-Type | 0010   | Jump/Branch |
+## Run the simulation
 
-## 🛠️ Tech Stack
-- Verilog
-- Icarus Verilog
-- GTKWave
-- ModelSim
-
-## 🚀 Simulation Instructions
-1. Clone the repository.
-2. Compile using Icarus Verilog: `iverilog -o cpu_tb cpu_tb.v`
-3. Run simulation: `vvp cpu_tb`
-
-## 📊 Waveform Analysis
-Open the generated `.vcd` file in GTKWave:
-`gtkwave cpu_waveform.vcd`
-
-## 📁 Project Structure
-- `src/` - Verilog source files
-- `tb/` - Testbenches
-- `docs/` - Documentation
-
-## 🗺️ Roadmap
-- [ ] Add Cache Memory
-- [ ] Interrupt Handling
-- [ ] Memory Management Unit (MMU)
-
-## 🤝 
----
-
-## How It Works
-
-### Pipeline Stages
-1. **IF (Instruction Fetch)**: PC → Instruction Memory → IR
-2. **ID (Instruction Decode)**: IR → Control Unit + Register File read
-3. **EX (Execute)**: ALU performs operation, branch target calculated
-4. **MEM (Memory Access)**: Load/Store from Data Memory
-5. **WB (Write Back)**: Result written to Register File
-
-### Hazard Handling
-- **Data Hazards**: Resolved via forwarding (EX→EX, MEM→EX)
-- **Control Hazards**: Branch prediction with 1-cycle penalty on mispredict
-- **Structural Hazards**: Separate instruction and data memories (Harvard)
-
----
-
-## Screenshots & Demo
-
-### Waveform Output (GTKWave)
-```
-Time    0ns   10ns  20ns  30ns  40ns  50ns  60ns
-CLK     ┌─┐ ┌─┐ ┌─┐ ┌─┐ ┌─┐ ┌─┐ ┌─┐
-        │ └─┘ └─┘ └─┘ └─┘ └─┘ └─┘ └
-PC      │ 00 │ 02 │ 04 │ 06 │ 08 │ 0A │
-IR      │NOP │ADD │SUB │AND │LD  │ST  │
-ALU_out │ 00 │ 07 │ 03 │ 05 │ -- │ -- │
-RegW    │ 0  │ 1  │ 1  │ 1  │ 1  │ 0  │
-```
-
-### Example Program
-```assembly
-; Calculate sum of 1+2+3
-LOAD  R1, #1      ; R1 = 1
-LOAD  R2, #2      ; R2 = 2
-ADD   R3, R1, R2  ; R3 = 3
-LOAD  R4, #3      ; R4 = 3
-ADD   R5, R3, R4  ; R5 = 6 (result)
-STORE R5, [0x10]  ; Store to memory
-```
-
-### Running the Simulation
 ```bash
-iverilog -o cpu_tb testbench/cpu_tb.v src/*.v
-vvp cpu_tb
-gtkwave cpu_tb.vcd    # View waveforms
+cd src
+iverilog -o processor_tb Testbench.v
+vvp processor_tb
+gtkwave RISC_16_bit.vcd
 ```
 
+Run it from `src/`, because the memories read their contents from `./test/`. The CI workflow
+compiles and runs the same testbench on every push.
 
-Contributing
-Contributions are welcome! Please open an issue or submit a pull request.
+## Project structure
 
-## 📄 License
-This project is licensed under the MIT License.
+- `src/` - the processor, its memories and the testbench
+- `src/test/` - program and data images the memories load at start
+- `sim/` - a saved waveform
+- `docs/` - design notes
 
+## Planned extensions
 
-## Installation
-Install Icarus Verilog or ModelSim, clone repo, run `iverilog -o sim src/*.v sim/testbench.v && vvp sim`
+These are not in `src/` yet. The notes in `docs/` describe how I plan to build them:
+
+- [ ] 5-stage pipeline: IF, ID, EX, MEM, WB (`docs/pipeline_design.md`)
+- [ ] Hazard detection and forwarding (`docs/hazard_detection.md`)
+- [ ] Cache (`docs/cache_design.md`)
+- [ ] Interrupt handling
+
+## License
+
+MIT for my additions. The original Verilog belongs to its author on fpga4student.com.
