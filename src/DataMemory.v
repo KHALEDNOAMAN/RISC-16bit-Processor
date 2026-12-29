@@ -24,6 +24,9 @@ initial
  begin
   $readmemb("./test/test.data", memory);
 
+  // Icarus Verilog does not implement $fmonitor, so this memory trace only runs
+  // in simulators that have it, such as ModelSim.
+`ifndef __ICARUS__
   f = $fopen(`filename);
  
   $fmonitor(f, "time = %d\n", $time, 
@@ -35,6 +38,7 @@ initial
   "\tmemory[5] = %b\n", memory[5],
   "\tmemory[6] = %b\n", memory[6],
   "\tmemory[7] = %b\n", memory[7]);
+`endif
   
   `simulation_time;
   $writememb("./test/test_data_result.txt", memory);
@@ -54,6 +58,9 @@ initial
  begin
   $readmemb("./test/test.data", memory);
   
+  // Icarus Verilog does not implement $fmonitor, so this memory trace only runs
+  // in simulators that have it, such as ModelSim.
+`ifndef __ICARUS__
   f = $fopen(`filename);
   $fmonitor(f, "time = %d\n", $time, 
   "\tmemory[0] = %b\n", memory[0],   
@@ -64,6 +71,7 @@ initial
   "\tmemory[5] = %b\n", memory[5],
   "\tmemory[6] = %b\n", memory[6],
   "\tmemory[7] = %b\n", memory[7]);
+`endif
   `simulation_time;
   $fclose(f);
  end
